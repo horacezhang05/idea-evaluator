@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Idea Evaluator · 想法评估在线演示</title>
+<style>
+  :root{
+    --bg:#0f1117; --card:#1a1d27; --card2:#222636; --line:#2e3348;
+    --text:#e8eaf2; --muted:#9aa1b5; --accent:#ffb340; --accent2:#ff7a59;
+    --green:#3ddc84; --yellow:#ffd166; --red:#ff6b6b; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;padding:20px 14px 60px}
+  .wrap{max-width:760px;margin:0 auto}
+  header{text-align:center;padding:28px 0 8px}
+  header h1{font-size:30px;letter-spacing:.5px}
+  header h1 .hl{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{color:var(--muted);margin-top:8px;font-size:15px}
+  .badge{display:inline-block;margin-top:12px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:18px}
+  section h2{font-size:18px;margin-bottom:4px}
+  section h2 .step{color:var(--accent);margin-right:6px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+  input[type=text],textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;font-size:15px;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:56px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  .btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#1a1206;font-weight:700;border:none;border-radius:10px;padding:11px 20px;font-size:15px;cursor:pointer;margin-top:16px}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  .q{padding:14px 0;border-top:1px dashed var(--line)}
+  .q:first-of-type{border-top:none}
+  .q .qt{font-weight:600;font-size:15px}
+  .q .qd{color:var(--muted);font-size:13px;margin:2px 0 10px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{flex:1;min-width:150px;text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-size:13.5px;cursor:pointer;line-height:1.45}
+  .opt:hover{border-color:var(--muted)}
+  .opt.sel{border-color:var(--accent);background:rgba(255,179,64,.12);box-shadow:0 0 0 1px var(--accent) inset}
+  .dim{padding:12px 0;border-top:1px dashed var(--line)}
+  .dim:first-of-type{border-top:none}
+  .dim .dt{display:flex;justify-content:space-between;align-items:baseline}
+  .dim .dn{font-weight:600;font-size:15px}
+  .dim .dv{font-size:20px;font-weight:800;color:var(--accent);min-width:28px;text-align:right}
+  .dim .dd{color:var(--muted);font-size:13px;margin:2px 0 8px}
+  input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:pointer}
+  .scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  #result{position:sticky;bottom:12px;background:linear-gradient(135deg,#23273a,#1a1d27);border:1px solid var(--accent);box-shadow:0 10px 34px rgba(0,0,0,.55)}
+  .score-line{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .bigscore{font-size:52px;font-weight:900;line-height:1}
+  .bigscore small{font-size:18px;color:var(--muted);font-weight:600}
+  .verdict{font-size:26px;font-weight:900;padding:6px 18px;border-radius:12px}
+  .v-do{background:rgba(61,220,132,.16);color:var(--green);border:1px solid var(--green)}
+  .v-turn{background:rgba(255,209,102,.14);color:var(--yellow);border:1px solid var(--yellow)}
+  .v-kill{background:rgba(255,107,107,.14);color:var(--red);border:1px solid var(--red)}
+  .bar{height:10px;background:var(--card2);border-radius:999px;overflow:hidden;margin:14px 0 6px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .35s}
+  #reasons{margin-top:10px;font-size:14.5px}
+  #reasons li{margin:6px 0 6px 18px}
+  .warn{color:var(--red);font-weight:600}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;line-height:1.8}
+  footer a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Idea <span class="hl">Evaluator</span></h1>
+    <p>一套两阶段产品想法评估方法 · 快速过筛在线演示<br>五问致命题 + 七维评分，结论只有三种：做 / 转 / 砍</p>
+    <span class="badge">纯前端演示 · 输入不会上传 · 改动实时算分</span>
+  </header>
+
+  <section>
+    <h2><span class="step">1</span>你的想法</h2>
+    <p class="sub">先把想法说清楚。说不清楚的想法，评估出来也不准。</p>
+    <label>想法名称</label>
+    <input type="text" id="f-name" placeholder="例如：给小餐馆的 AI 菜单翻译">
+    <div class="row">
+      <div>
+        <label>一句话描述（给谁、解决什么）</label>
+        <input type="text" id="f-desc" placeholder="例如：帮海外小餐馆把菜单拍照翻译成多语言">
+      </div>
+      <div>
+        <label>目标用户</label>
+        <input type="text" id="f-user" placeholder="例如：海外华人小餐馆老板">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>收费方式</label>
+        <select id="f-pay">
+          <option value="">还没想好</option>
+          <option>一次性小额（几元~几十元）</option>
+          <option>按次付费</option>
+          <option>订阅制</option>
+          <option>免费引流，后端变现</option>
+          <option>广告</option>
+        </select>
+      </div>
+      <div>
+        <label>预计做到可收费版本</label>
+        <select id="f-time">
+          <option value="">还没估</option>
+          <option>1 周内</option>
+          <option>2~4 周</option>
+          <option>1~3 个月</option>
+          <option>3 个月以上</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn ghost" id="btn-example" type="button">▶ 一键填入示例想法，看它怎么被评估</button>
+  </section>
+
+  <section>
+    <h2><span class="step">2</span>五问致命题</h2>
+    <p class="sub">先问最可能一票否决的问题。诚实选，答「也许」等于答「不」。选到最弱档会直接拉低结论。</p>
+    <div id="questions"></div>
+  </section>
+
+  <section>
+    <h2><span class="step">3</span>七维评分</h2>
+    <p class="sub">每维 1–5 分，拖动打分。28–35 强想法 · 21–27 有希望 · 14–20 问题大 · 14 以下重想。</p>
+    <div id="dims"></div>
+  </section>
+
+  <section id="result">
+    <div class="score-line">
+      <div class="bigscore"><span id="score">–</span><small> / 35</small></div>
+      <div class="verdict v-turn" id="verdict">待评估</div>
+      <div style="color:var(--muted);font-size:13px" id="band">填完五问和七维，这里实时出结论</div>
+    </div>
+    <div class="bar"><i id="barfill"></i></div>
+    <ul id="reasons"></ul>
+  </section>
+
+  <footer>
+    方法框架：快速过筛（本页）→ 证据级验证（可证伪假设 · 证据分级 · 通过线先定 · 期望值与止损线）<br>
+    核心原则：判断标准写在投入之前，验证时只对账，不改口。<br>
+    <a href="https://github.com/horacezhang05/idea-evaluator">GitHub 仓库</a> · 示例为假想产品，不含真实项目数据
+  </footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {id:'q1', t:'Q1 · 谁付钱，今天就付吗？', d:'能写出具体人群和金额吗？一次性小额和订阅是两种完全不同的生意。',
+   opts:[['有人明确愿意付，金额也说得清',2],['应该有人付，但没验证过',1],['先做出来再想怎么赚钱',0]]},
+  {id:'q2', t:'Q2 · 为什么没人做成？', d:'同类产品总有。他们活得怎么样？现在有什么不同（时机、模型能力、平台规则）？',
+   opts:[['有同类但没做透，现在条件变了',2],['有同类在做，我做得更细分',1],['没查过 / 查不到同类',0]]},
+  {id:'q3', t:'Q3 · 渠道在哪？', d:'前 100 个、1000 个用户从哪来？有没有自传播回路（截图可晒、结果自带搜索词）？',
+   opts:[['有现成渠道或自传播回路',2],['靠内容/社群慢慢推',1],['靠买量或手动私聊',0]]},
+  {id:'q4', t:'Q4 · 窗口多长，抄多快？', d:'热度窗口几周还是几个月？别人抄一版要几天？先发能抢到什么？',
+   opts:[['窗口够长，先发能攒下资产',2],['窗口短，但投入小、回本快',1],['抄起来毫无门槛，先发也没优势',0]]},
+  {id:'q5', t:'Q5 · 你做得出来吗，要多久？', d:'必需技能/资质/第三方服务里，最难的一环是什么？资质和支付常常比开发更慢。',
+   opts:[['技能齐备，几周内能收费',2],['有难点，但有明确解法',1],['关键环节没着落（资质/技术/合规）',0]]},
+];
+const DIMS = [
+  {id:'d1', n:'需求强度', d:'是痛点、痒点还是纯娱乐冲动？冲动型看「想晒 / 想测」的强度。'},
+  {id:'d2', n:'付费意愿', d:'目标人群为这类东西付过钱吗？金额和形式对吗？'},
+  {id:'d3', n:'竞品空隙', d:'有没有真空位，还是红海里多一个？'},
+  {id:'d4', n:'渠道', d:'能否低成本触达，传播回路成不成立？'},
+  {id:'d5', n:'窗口 / 时机', d:'现在做是不是时候，窗口够不够回收投入？'},
+  {id:'d6', n:'抄袭防御', d:'被抄后还剩什么，先发优势能撑多久？'},
+  {id:'d7', n:'创始人匹配', d:'你有没有不对称优势（渠道、素材、圈子、速度）？'},
+];
+const state = { q:{}, d:{} };
+
+const qBox = document.getElementById('questions');
+QUESTIONS.forEach(q=>{
+  const div=document.createElement('div'); div.className='q';
+  div.innerHTML = `<div class="qt">${q.t}</div><div class="qd">${q.d}</div>`;
+  const opts=document.createElement('div'); opts.className='opts';
+  q.opts.forEach(([label,val])=>{
+    const b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=label;
+    b.onclick=()=>{ state.q[q.id]=val;
+      opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel'); render(); };
+    opts.appendChild(b);
+  });
+  div.appendChild(opts); qBox.appendChild(div);
+});
+
+const dBox = document.getElementById('dims');
+DIMS.forEach(dim=>{
+  state.d[dim.id]=3;
+  const div=document.createElement('div'); div.className='dim';
+  div.innerHTML = `<div class="dt"><span class="dn">${dim.n}</span><span class="dv" id="v-${dim.id}">3</span></div>
+    <div class="dd">${dim.d}</div>
+    <input type="range" min="1" max="5" step="1" value="3" id="r-${dim.id}">
+    <div class="scale"><span>1 很弱</span><span>3 一般</span><span>5 很强</span></div>`;
+  dBox.appendChild(div);
+  div.querySelector('input').addEventListener('input',e=>{
+    state.d[dim.id]=+e.target.value;
+    document.getElementById('v-'+dim.id).textContent=e.target.value;
+    render();
+  });
+});
+
+function render(){
+  const answered = QUESTIONS.filter(q=>state.q[q.id]!==undefined).length;
+  const total = DIMS.reduce((s,d)=>s+state.d[d.id],0);
+  const fatal = QUESTIONS.filter(q=>state.q[q.id]===0);
+  const weakQ = QUESTIONS.filter(q=>state.q[q.id]===1);
+  document.getElementById('score').textContent = total;
+  document.getElementById('barfill').style.width = (total/35*100)+'%';
+
+  let band, verdict, cls;
+  if(total>=28){band='28–35 · 强想法，快速验证后做';}
+  else if(total>=21){band='21–27 · 有希望，先补最弱一维';}
+  else if(total>=14){band='14–20 · 问题大，要大转';}
+  else {band='14 以下 · 重想';}
+
+  // 结论：分数定档，五问致命题降档
+  let level = total>=24?2 : total>=17?1 : 0; // 2做 1转 0砍
+  if(fatal.length>=2) level=0;
+  else if(fatal.length===1) level=Math.min(level,1);
+  if(answered<5){ verdict='待评估'; cls='v-turn'; }
+  else if(level===2){ verdict='结论：做'; cls='v-do'; }
+  else if(level===1){ verdict='结论：转'; cls='v-turn'; }
+  else { verdict='结论：砍'; cls='v-kill'; }
+
+  const vEl=document.getElementById('verdict');
+  vEl.textContent=verdict; vEl.className='verdict '+cls;
+  document.getElementById('band').textContent =
+    answered<5 ? `五问还差 ${5-answered} 问没答 · 当前七维 ${band}` : band;
+
+  const name=document.getElementById('f-name').value.trim();
+  const sorted=[...DIMS].sort((a,b)=>state.d[a.id]-state.d[b.id]);
+  const weakest=sorted[0], strongest=sorted[sorted.length-1];
+  const li=[];
+  if(name) li.push(`评估对象：「${name}」`);
+  if(answered===5 && fatal.length)
+    li.push(`<span class="warn">致命题亮红灯：${fatal.map(q=>q.t.split('·')[1].trim()).join('；')}</span>——这一问不解决，分数再高也不该投入。`);
+  if(answered===5 && !fatal.length && weakQ.length)
+    li.push(`五问里偏弱的是：${weakQ.map(q=>q.t.split('·')[1].trim()).join('；')}，验证实验优先测它。`);
+  li.push(`最强一维：${strongest.n}（${state.d[strongest.id]} 分）；最弱一维：${weakest.n}（${state.d[weakest.id]} 分）——先补最弱的，比放大最强的更划算。`);
+  if(answered===5){
+    if(level===2) li.push('下一步不是写代码：先跑一个 ≤1 周、≤¥500 的验证实验（海报/帖子粗筛 → 人肉交付收真钱 → 小样本支付页测转化），通过线提前写死。');
+    else if(level===1) li.push(`转法建议：围绕「${weakest.n}」改一版再评——换人群、换收费形式或换渠道，直到最弱一维能到 3 分以上。`);
+    else li.push('砍掉不等于方向全错：看看相邻人群/场景里，有没有付费更明确、渠道更现成的版本。');
+    li.push('快速版只是第一道筛。结论「做/转」且真要投入前，还要跑证据级验证：可证伪假设、通过线、期望值与止损线。');
+  }
+  document.getElementById('reasons').innerHTML = li.map(x=>`<li>${x}</li>`).join('');
+}
+
+document.getElementById('btn-example').onclick=()=>{
+  document.getElementById('f-name').value='给小餐馆的 AI 菜单翻译';
+  document.getElementById('f-desc').value='帮海外小餐馆把菜单拍照翻译成多语言，生成可打印的菜单';
+  document.getElementById('f-user').value='海外华人小餐馆老板';
+  document.getElementById('f-pay').value='一次性小额（几元~几十元）';
+  document.getElementById('f-time').value='2~4 周';
+  const exQ={q1:1,q2:1,q3:1,q4:1,q5:2};
+  const exD={d1:3,d2:3,d3:3,d4:2,d5:3,d6:2,d7:4};
+  QUESTIONS.forEach((q,i)=>{
+    state.q[q.id]=exQ[q.id];
+    const opts=qBox.children[i].querySelectorAll('.opt');
+    opts.forEach((b,j)=>b.classList.toggle('sel', q.opts[j][1]===exQ[q.id]));
+  });
+  DIMS.forEach(dim=>{
+    state.d[dim.id]=exD[dim.id];
+    document.getElementById('r-'+dim.id).value=exD[dim.id];
+    document.getElementById('v-'+dim.id).textContent=exD[dim.id];
+  });
+  render();
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('f-name').addEventListener('input',render);
+render();
+</script>
+</body>
+</html>
